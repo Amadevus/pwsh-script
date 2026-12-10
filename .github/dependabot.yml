@@ -4,3 +4,10 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # Version updates wait 5 days after a release; security updates are immediate.
+    cooldown:
+      default-days: 5
+    # One pull request for all actions; it also updates .github/workflows/actions.lock.
+    groups:
+      actions:
+        patterns: ["*"]
