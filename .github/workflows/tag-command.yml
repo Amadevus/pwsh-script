@@ -36,13 +36,14 @@ jobs:
         with:
           script: |
             $args = $github.event.client_payload.slash_command.args.unnamed
-            $force = ($args.GetEnumerator() | ? Value -eq 'force') ? '--force' : ''
+            # An array, so that without 'force' git gets no extra argument (an empty string would be one).
+            $force = ($args.GetEnumerator() | ? Value -eq 'force') ? @('--force') : @()
             $tag = $env:tag_name
             if (-not $tag) {
               throw "Can't create empty-named tag. Please specify tag after command: /tag vX.Y.Z"
             }
-            git tag $tag $force || $(throw "git tag $tag $force failed.")
-            git push origin $tag $force || $(throw "git push origin $tag $force failed.")
+            git tag $tag @force || $(throw "git tag $tag $force failed.")
+            git push origin $tag @force || $(throw "git push origin $tag $force failed.")
       - name: Add tag info and reaction to command comment
         uses: peter-evans/create-or-update-comment@v5.0.0
         with:
