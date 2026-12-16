@@ -1,3 +1,4 @@
+# Groups take minor and patch updates only: each new major version gets its own pull request.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -11,3 +12,4 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
