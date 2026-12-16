@@ -9,16 +9,39 @@ name: Demo command
 on:
   repository_dispatch:
     types: [demo-command]
+
+# Anyone can comment '/demo', and the script from that comment is executed here. The job that
+# executes it ('run-demo') therefore holds nothing worth taking: a read-only token, no stored
+# credentials, no secrets. Everything that writes to the issue happens in the other two jobs,
+# which never check out the repository and never execute anything that came from the comment:
+# the script's output only ever travels as text for a comment body.
+permissions: {}
+
 jobs:
-  run-demo:
+  link-run:
     runs-on: ubuntu-latest
+    permissions:
+      issues: write         # edit the command comment
+      pull-requests: write  # same, when the comment is on a pull request
     steps:
       - name: Add run link to command comment
-        uses: peter-evans/create-or-update-comment@v4
+        uses: peter-evans/create-or-update-comment@v5.0.0
         with:
           comment-id: ${{ github.event.client_payload.github.payload.comment.id }}
           body: "[Workflow run](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})"
-      - uses: actions/checkout@v4
+
+  run-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      result: ${{ steps.pretty-result.outputs.result }}
+      error: ${{ steps.user-script.outputs.error }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       - name: Get script text
         uses: ./
         id: get-script-text
@@ -37,6 +60,8 @@ jobs:
               $script = $body
             }
             return $script
+      # Executes the commenter's script as written. The two assignments below keep the demo
+      # output tidy; they are not what protects the repository. The job's permissions are.
       - name: Execute user script
         uses: ./
         id: user-script
@@ -62,28 +87,37 @@ jobs:
               }
             }
             return $result
+
+  report:
+    needs: run-demo
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write         # result comment and reaction
+      pull-requests: write  # same, when the command was given on a pull request
+    steps:
       - name: Comment with script result in code fence
-        uses: peter-evans/create-or-update-comment@v4
-        if: always()
+        uses: peter-evans/create-or-update-comment@v5.0.0
         with:
           issue-number: ${{ github.event.client_payload.github.payload.issue.number }}
           body: |
             `result` output:
             ```
-            ${{ steps.pretty-result.outputs.result }}
+            ${{ needs.run-demo.outputs.result }}
             ```
             `error` output:
             ```
-            ${{ steps.user-script.outputs.error }}
+            ${{ needs.run-demo.outputs.error }}
             ```
       - name: Add reaction to command comment on success
-        uses: peter-evans/create-or-update-comment@v4
+        uses: peter-evans/create-or-update-comment@v5.0.0
+        if: needs.run-demo.result == 'success'
         with:
           comment-id: ${{ github.event.client_payload.github.payload.comment.id }}
           reactions: hooray
       - name: Add reaction to command comment on failure
-        uses: peter-evans/create-or-update-comment@v4
-        if: failure()
+        uses: peter-evans/create-or-update-comment@v5.0.0
+        if: failure() || needs.run-demo.result != 'success'
         with:
           comment-id: ${{ github.event.client_payload.github.payload.comment.id }}
           reactions: "-1"

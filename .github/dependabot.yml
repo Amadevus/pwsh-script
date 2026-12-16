@@ -1,6 +1,15 @@
+# Groups take minor and patch updates only: each new major version gets its own pull request.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: "weekly"
+    # Version updates wait 5 days after a release; security updates are immediate.
+    cooldown:
+      default-days: 5
+    # One pull request for all actions; it also updates .github/workflows/actions.lock.
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]

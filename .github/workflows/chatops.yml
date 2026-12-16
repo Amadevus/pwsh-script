@@ -2,13 +2,23 @@ name: ChatOps
 on:
   issue_comment:
     types: [created]
+
+# Commands are dispatched with the SLASH_COMMAND_DISPATCH_TOKEN secret. The workflow token
+# only adds the reactions on the command comment.
+permissions: {}
+
 jobs:
   dispatch:
     runs-on: ubuntu-latest
     if: startsWith(github.event.comment.body, '/')
+    permissions:
+      issues: write         # reactions on the command comment
+      pull-requests: write  # same, when the comment is on a pull request
     steps:
+      # 'permission' below is the gate: 'tag' is for repository admins only, 'demo' is open to
+      # everyone, which is why the Demo command workflow treats its input as hostile.
       - name: /command dispatch
-        uses: peter-evans/slash-command-dispatch@v3
+        uses: peter-evans/slash-command-dispatch@v5.0.2
         with:
           token: ${{ secrets.SLASH_COMMAND_DISPATCH_TOKEN }}
           config: >
