@@ -142,7 +142,13 @@ Describe 'Set-ActionVariable' {
             It "Sends command with '<expectedcmd>' and sets env var to '<expectedenv>'" {
                 Set-ActionVariable TESTVAR $Value
         
-                $env:TESTVAR | Should -Be $ExpectedEnv
+                if ($null -eq $ExpectedEnv) {
+                    # Setting a variable to '' removes it on older .NET, newer .NET keeps it empty.
+                    $env:TESTVAR | Should -BeNullOrEmpty
+                }
+                else {
+                    $env:TESTVAR | Should -Be $ExpectedEnv
+                }
                 Should -Invoke Write-Host -ParameterFilter {
                     $Object -eq "::set-env name=TESTVAR::$ExpectedCmd"
                 } -ModuleName GitHubActionsCore
@@ -165,7 +171,13 @@ Describe 'Set-ActionVariable' {
             It "Appends command file with formatted command and sets env var to '<expectedenv>'" {
                 Set-ActionVariable TESTVAR $Value
         
-                $env:TESTVAR | Should -Be $ExpectedEnv
+                if ($null -eq $ExpectedEnv) {
+                    # Setting a variable to '' removes it on older .NET, newer .NET keeps it empty.
+                    $env:TESTVAR | Should -BeNullOrEmpty
+                }
+                else {
+                    $env:TESTVAR | Should -Be $ExpectedEnv
+                }
                 $eol = [System.Environment]::NewLine
                 if ($Multiline) {
                     $null, $delimiter = (Get-Content $testPath)[0] -split "<<"
@@ -442,7 +454,7 @@ Describe 'Send-ActionCommand' {
     ) {
         {
             Send-ActionCommand -Command $Value
-        } | Should -Throw "Cannot validate argument on parameter 'Command'. The argument is null or empty.*"
+        } | Should -Throw -ErrorId 'ParameterArgumentValidationError*'
     }
     It "Given a command with message '<msg>' writes '<expected>' to host" -TestCases @(
         @{ Msg = $null; Expected = '::test-cmd::' }
@@ -492,7 +504,7 @@ Describe 'Send-ActionFileCommand' {
         ) {
             {
                 Send-ActionFileCommand -Command $Value -Message 'foobar'
-            } | Should -Throw "Cannot validate argument on parameter 'Command'. The argument is null or empty.*"
+            } | Should -Throw -ErrorId 'ParameterArgumentValidationError*'
         }
         It "Given command for which env var doesn't exist" {
             $env:GITHUB_TESTCMD = $null
