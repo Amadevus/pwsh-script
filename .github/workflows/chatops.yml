@@ -3,8 +3,7 @@ on:
   issue_comment:
     types: [created]
 
-# Commands are dispatched with the SLASH_COMMAND_DISPATCH_TOKEN secret. The workflow token
-# only adds the reactions on the command comment.
+# Commands are dispatched with the workflow's own token: no stored personal token is involved.
 permissions: {}
 
 jobs:
@@ -12,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     if: startsWith(github.event.comment.body, '/')
     permissions:
+      contents: write       # create the repository_dispatch event that starts the command workflow
       issues: write         # reactions on the command comment
       pull-requests: write  # same, when the comment is on a pull request
     steps:
@@ -20,7 +20,7 @@ jobs:
       - name: /command dispatch
         uses: peter-evans/slash-command-dispatch@v5.0.2
         with:
-          token: ${{ secrets.SLASH_COMMAND_DISPATCH_TOKEN }}
+          token: ${{ github.token }}
           config: >
             [
               {
