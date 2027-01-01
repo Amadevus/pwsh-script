@@ -18,7 +18,7 @@ jobs:
       # 'permission' below is the gate: 'tag' is for repository admins only, 'demo' is open to
       # everyone, which is why the Demo command workflow treats its input as hostile.
       - name: /command dispatch
-        uses: peter-evans/slash-command-dispatch@v5.0.2
+        uses: peter-evans/slash-command-dispatch@v5.0.4
         with:
           token: ${{ github.token }}
           config: >
