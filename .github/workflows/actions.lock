@@ -4,28 +4,28 @@
 version: 'v0.0.3'
 workflows:
     '.github/workflows/chatops.yml':
-        - 'peter-evans/slash-command-dispatch@v5.0.2'
+        - 'peter-evans/slash-command-dispatch@v5.0.4'
     '.github/workflows/ci.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/demo-command.yml':
         - 'actions/checkout@v7.0.1'
-        - 'peter-evans/create-or-update-comment@v5.0.0'
+        - 'peter-evans/create-or-update-comment@v5.0.1'
     '.github/workflows/tag-command.yml':
         - 'actions/checkout@v7.0.1'
-        - 'peter-evans/create-or-update-comment@v5.0.0'
+        - 'peter-evans/create-or-update-comment@v5.0.1'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
-    'peter-evans/create-or-update-comment@v5.0.0':
-        ref: 'v5.0.0'
-        commit: 'sha1-e8674b075228eee787fea43ef493e45ece1004c9'
+    'peter-evans/create-or-update-comment@v5.0.1':
+        ref: 'v5.0.1'
+        commit: 'sha1-ee1792e7f5fa94c6de14b15cce9615664734c35d'
         owner_id: 18365890
         repo_id: 223708643
-    'peter-evans/slash-command-dispatch@v5.0.2':
-        ref: 'v5.0.2'
-        commit: 'sha1-9bdcd7914ec1b75590b790b844aa3b8eee7c683a'
+    'peter-evans/slash-command-dispatch@v5.0.4':
+        ref: 'v5.0.4'
+        commit: 'sha1-ad5895abeb40d2d987cb86ec89aecdb9aa68ade6'
         owner_id: 18365890
         repo_id: 223691006
